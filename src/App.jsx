@@ -6,18 +6,26 @@ import TypingArea from "./components/TypingArea.jsx";
 import { getFallbackPassage } from "./data/passages.js";
 
 export default function App() {
-  const [duration, setDuration] = useState(1);
+  const [duration, setDuration] = useState(15);
   const [difficulty, setDifficulty] = useState("easy");
-  const [timeLeft, setTimeLeft] = useState(60);
+  const [timeLeft, setTimeLeft] = useState(15);
   const [quote, setQuote] = useState("");
   const [typed, setTyped] = useState("");
-  const [secondsElapsed, setSecondsElapsed] = useState(0);
   const [running, setRunning] = useState(false);
   const [finished, setFinished] = useState(false);
   const [results, setResults] = useState(null);
   const inputRef = useRef(null);
   const timerRef = useRef(null);
-  const totalsRef = useRef({ correct: 0, incorrect: 0 });
+  const totalsRef = useRef({
+    correct: 0,
+    incorrect: 0,
+    keystrokes: 0,
+    correctKeystrokes: 0,
+  });
+  const intervalStatsRef = useRef({ typed: 0, errors: 0 });
+  const historyRef = useRef([]);
+  const secondsRef = useRef(0);
+  const timeLeftRef = useRef(15);
   const quoteRef = useRef(quote);
   const typedRef = useRef(typed);
 
@@ -39,25 +47,7 @@ export default function App() {
     return () => clearInterval(timerRef.current);
   }, [loadQuote]);
 
-  useEffect(() => {
-    if (!running) return undefined;
-    timerRef.current = setInterval(() => {
-      setTimeLeft((remaining) => {
-        if (remaining <= 1) {
-          clearInterval(timerRef.current);
-          setRunning(false);
-          setFinished(true);
-          return 0;
-        }
-        return remaining - 1;
-      });
-      setSecondsElapsed((elapsed) => elapsed + 1);
-    }, 1000);
-    return () => clearInterval(timerRef.current);
-  }, [running]);
-
-  useEffect(() => {
-    if (!finished) return;
+  const finalizeResults = useCallback((elapsedSeconds) => {
     const currentCorrect = [...typedRef.current].filter(
       (char, index) => char === quoteRef.current[index],
     ).length;
@@ -65,36 +55,149 @@ export default function App() {
     const incorrect =
       totalsRef.current.incorrect + typedRef.current.length - currentCorrect;
     const total = correct + incorrect;
-    const minutes = secondsElapsed / 60;
+    const minutes = elapsedSeconds / 60;
+    const wpm = minutes > 0 ? Math.round(correct / 5 / minutes) : 0;
+    const raw = minutes > 0 ? Math.round(total / 5 / minutes) : 0;
+    const totalKeystrokes = totalsRef.current.keystrokes;
+    const accuracy =
+      totalKeystrokes > 0
+        ? Math.round(
+            (totalsRef.current.correctKeystrokes / totalKeystrokes) * 100,
+          )
+        : total > 0
+          ? Math.round((correct / total) * 100)
+          : 0;
+
+    const bursts = historyRef.current.map((point) => point.burst);
+    const meanBurst =
+      bursts.length > 0
+        ? bursts.reduce((sum, val) => sum + val, 0) / bursts.length
+        : 0;
+    const variance =
+      bursts.length > 0
+        ? bursts.reduce((sum, val) => sum + (val - meanBurst) ** 2, 0) /
+          bursts.length
+        : 0;
+    const consistency =
+      meanBurst > 0
+        ? Math.max(
+            0,
+            Math.min(
+              100,
+              Math.round(100 * (1 - Math.sqrt(variance) / meanBurst)),
+            ),
+          )
+        : 0;
+
     setResults({
-      wpm: minutes > 0 ? Math.round(total / 5 / minutes) : 0,
-      accuracy: total > 0 ? Math.round((correct / total) * 100) : 0,
+      wpm,
+      raw,
+      accuracy,
       correct,
       incorrect,
+      consistency,
+      seconds: elapsedSeconds,
+      history: [...historyRef.current],
     });
-  }, [finished, secondsElapsed]);
+  }, []);
+
+  useEffect(() => {
+    if (!running) return undefined;
+    timerRef.current = setInterval(() => {
+      const nextSecond = secondsRef.current + 1;
+      secondsRef.current = nextSecond;
+
+      const currentCorrect = [...typedRef.current].filter(
+        (char, index) => char === quoteRef.current[index],
+      ).length;
+      const correctTotal = totalsRef.current.correct + currentCorrect;
+      const totalTypedChars =
+        totalsRef.current.correct +
+        totalsRef.current.incorrect +
+        typedRef.current.length;
+      const minutes = nextSecond / 60;
+      const wpmAtSec = minutes > 0 ? Math.round(correctTotal / 5 / minutes) : 0;
+      const rawAtSec =
+        minutes > 0 ? Math.round(totalTypedChars / 5 / minutes) : 0;
+      const burstAtSec = Math.round((intervalStatsRef.current.typed / 5) * 60);
+      const errorsAtSec = intervalStatsRef.current.errors;
+
+      historyRef.current.push({
+        second: nextSecond,
+        wpm: wpmAtSec,
+        raw: rawAtSec,
+        burst: burstAtSec,
+        errors: errorsAtSec,
+      });
+      intervalStatsRef.current = { typed: 0, errors: 0 };
+
+      const nextRemaining = Math.max(0, timeLeftRef.current - 1);
+      timeLeftRef.current = nextRemaining;
+      setTimeLeft(nextRemaining);
+
+      if (nextRemaining === 0) {
+        clearInterval(timerRef.current);
+        timerRef.current = null;
+        finalizeResults(nextSecond);
+        setRunning(false);
+        setFinished(true);
+      }
+    }, 1000);
+    return () => clearInterval(timerRef.current);
+  }, [finalizeResults, running]);
+
+  const clearSessionState = useCallback((nextDuration) => {
+    clearInterval(timerRef.current);
+    timerRef.current = null;
+    setRunning(false);
+    setFinished(false);
+    setResults(null);
+    setTyped("");
+    totalsRef.current = {
+      correct: 0,
+      incorrect: 0,
+      keystrokes: 0,
+      correctKeystrokes: 0,
+    };
+    intervalStatsRef.current = { typed: 0, errors: 0 };
+    historyRef.current = [];
+    secondsRef.current = 0;
+    timeLeftRef.current = nextDuration;
+    setTimeLeft(nextDuration);
+  }, []);
 
   const resetGame = useCallback(
     (nextDuration = duration, nextDifficulty = difficulty) => {
-      clearInterval(timerRef.current);
-      timerRef.current = null;
-      setRunning(false);
-      setFinished(false);
-      setResults(null);
-      setTyped("");
-      totalsRef.current = { correct: 0, incorrect: 0 };
-      setSecondsElapsed(0);
-      setTimeLeft(nextDuration * 60);
+      clearSessionState(nextDuration);
       loadQuote(nextDifficulty);
       requestAnimationFrame(() => inputRef.current?.focus());
     },
-    [difficulty, duration, loadQuote],
+    [clearSessionState, difficulty, duration, loadQuote],
   );
+
+  const repeatGame = useCallback(() => {
+    clearSessionState(duration);
+    requestAnimationFrame(() => inputRef.current?.focus());
+  }, [clearSessionState, duration]);
 
   const updateTypedValue = useCallback(
     (rawValue) => {
       if (finished) return;
+      const prev = typedRef.current;
       const value = rawValue.slice(0, quote.length);
+
+      if (value.length > prev.length) {
+        for (let i = prev.length; i < value.length; i += 1) {
+          totalsRef.current.keystrokes += 1;
+          intervalStatsRef.current.typed += 1;
+          if (value[i] === quote[i]) {
+            totalsRef.current.correctKeystrokes += 1;
+          } else {
+            intervalStatsRef.current.errors += 1;
+          }
+        }
+      }
+
       setTyped(value);
       if (!running && value.length > 0) setRunning(true);
       if (value.length === quote.length && quote.length > 0) {
@@ -135,23 +238,28 @@ export default function App() {
         onDurationChange={handleDurationChange}
         onDifficultyChange={handleDifficultyChange}
       />
-      <TypingArea
-        quote={quote}
-        typed={typed}
-        inputRef={inputRef}
-        finished={finished}
-        running={running}
-        onChange={handleChange}
-        onTypeValue={updateTypedValue}
-        onReset={() => resetGame()}
-      />
+      {finished ? (
+        <Results
+          results={results}
+          duration={duration}
+          difficulty={difficulty}
+          onNextTest={() => resetGame()}
+          onRepeatTest={repeatGame}
+          timeExpired={timeLeft === 0}
+        />
+      ) : (
+        <TypingArea
+          quote={quote}
+          typed={typed}
+          inputRef={inputRef}
+          finished={finished}
+          running={running}
+          onChange={handleChange}
+          onTypeValue={updateTypedValue}
+          onReset={() => resetGame()}
+        />
+      )}
       <Footer />
-      <Results
-        finished={finished}
-        results={results}
-        onRetry={() => resetGame()}
-        timeExpired={timeLeft === 0}
-      />
     </div>
   );
 }

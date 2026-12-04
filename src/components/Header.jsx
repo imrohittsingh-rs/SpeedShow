@@ -1,5 +1,7 @@
 import Timer from "./Timer.jsx";
 import logo from "../../assets/logo.png";
+import { PikaIcon } from "@pikaicons/react";
+import { GithubIcon } from "@pikaicons/core-free";
 
 export default function Header({
   duration,
@@ -10,16 +12,21 @@ export default function Header({
 }) {
   return (
     <header className="fixed inset-x-0 top-0 z-10 min-h-44 bg-header px-3 sm:px-6">
-      <div className="mx-auto flex h-[70px] max-w-[1180px] items-center">
+      <div className="mx-auto flex h-[70px] max-w-[1180px] items-center justify-between">
         <div className="flex items-center gap-3">
           <img
             src={logo}
             alt="logo"
-            className="block h-12 w-12 shrink-0 rounded-md object-cover"
+            className="block h-12 w-12 shrink-0 object-cover"
           />
-          <h1 className="font-display text-[1.65rem] font-semibold tracking-tight text-text">
+          <h1 className="font-display text-[1.65rem] font-semibold tracking-tight text-text -mt-1.5">
             SpeedShow
           </h1>
+        </div>
+        <div className="cursor-pointer text-text">
+          <a href="https://github.com/imrohittsingh-rs/TypeMaster">
+            <PikaIcon icon={GithubIcon} size={18} aria-label="GitHub" />
+          </a>
         </div>
       </div>
 
@@ -31,16 +38,15 @@ export default function Header({
           <span className="px-2 text-xs font-semibold text-muted sm:px-3">
             Time
           </span>
-          {[1, 5, 10, 15].map((minutes) => (
+          {[15, 30, 60, 120].map((seconds) => (
             <button
-              key={minutes}
+              key={seconds}
               type="button"
-              aria-pressed={duration === minutes}
-              onClick={() => onDurationChange(minutes)}
-              className={`cursor-pointer rounded-lg px-2 py-2 text-xs transition sm:px-3 ${duration === minutes ? "bg-surface-active font-semibold text-accent" : "text-muted hover:text-text"}`}
+              aria-pressed={duration === seconds}
+              onClick={() => onDurationChange(seconds)}
+              className={`cursor-pointer rounded-lg px-2 py-2 text-xs transition sm:px-3 ${duration === seconds ? "bg-surface-active font-semibold text-accent" : "text-muted hover:text-text"}`}
             >
-              <span className="sm:hidden">{minutes}m</span>
-              <span className="hidden sm:inline">{minutes} min</span>
+              {seconds}s
             </button>
           ))}
           <div className="ml-1 border-l border-white/5 pl-2 sm:pl-3">

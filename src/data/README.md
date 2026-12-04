@@ -13,6 +13,3 @@ list. The labels describe typing difficulty and are not editorial quality rating
 - Easy: 500 short sentences using frequent words.
 - Medium: 500 longer sentences with internal punctuation.
 - Hard: 500 longer sentences containing technical terms and a clause or punctuation cue.
-
-To reproduce the selection, put the downloaded export at the project root as
-`tatoeba-cc0.csv` and run `python scripts/prepare_passages.py`.

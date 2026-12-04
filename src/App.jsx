@@ -1,13 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { PikaIcon } from "@pikaicons/react";
-import { ClockIcon, GithubIcon, RefreshIcon } from "@pikaicons/core-free";
+import Footer from "./components/Footer.jsx";
+import Header from "./components/Header.jsx";
+import Results from "./components/Results.jsx";
+import TypingArea from "./components/TypingArea.jsx";
 import { getFallbackPassage } from "./data/passages.js";
-
-function formatTime(seconds) {
-  const minutes = Math.floor(seconds / 60);
-  const remainder = seconds % 60;
-  return `${String(minutes).padStart(2, "0")}:${String(remainder).padStart(2, "0")}`;
-}
 
 export default function App() {
   const [duration, setDuration] = useState(1);
@@ -28,6 +24,7 @@ export default function App() {
   useEffect(() => {
     quoteRef.current = quote;
   }, [quote]);
+
   useEffect(() => {
     typedRef.current = typed;
   }, [typed]);
@@ -110,196 +107,42 @@ export default function App() {
     }
   }
 
-  function handleDurationChange(event) {
-    const next = Number(event.target.value);
+  function handleDurationChange(value) {
+    const next = Number(value);
     setDuration(next);
     resetGame(next, difficulty);
   }
 
-  function handleDifficultyChange(event) {
-    const next = event.target.value;
+  function handleDifficultyChange(value) {
+    const next = value;
     setDifficulty(next);
     resetGame(duration, next);
   }
 
-  const timeExpired = timeLeft === 0;
-  const displayedResults = results ?? {
-    wpm: 0,
-    accuracy: 0,
-    correct: 0,
-    incorrect: 0,
-  };
-
   return (
     <div className="flex min-h-screen flex-col items-center bg-[#2c2e31] px-5 pb-24 pt-44 font-mono text-[#d1d0c5]">
-      <header className="fixed inset-x-0 top-0 z-10 flex flex-col items-center border-b border-[#e2b714]/10 bg-gradient-to-b from-[#1e1e1e]/95 via-[#1e1e1e]/60 to-transparent px-5 py-5">
-        <h1 className="bg-gradient-to-r from-[#e2b714] via-[#f5f1dc] to-[#e2b714] bg-clip-text text-center text-3xl font-black tracking-[0.2em] text-transparent sm:text-4xl">
-          TYPE MASTER
-        </h1>
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-3 sm:gap-6">
-          <label className="sr-only" htmlFor="duration">
-            Test duration
-          </label>
-          <select
-            id="duration"
-            value={duration}
-            onChange={handleDurationChange}
-            className="cursor-pointer rounded-lg border border-[#3e4246] bg-[#323437] px-4 py-2 text-sm text-[#e2b714] outline-none transition hover:border-[#e2b714] focus:border-[#e2b714]"
-          >
-            {[1, 5, 10, 15].map((minutes) => (
-              <option key={minutes} value={minutes}>
-                {minutes} min
-              </option>
-            ))}
-          </select>
-          <label className="sr-only" htmlFor="difficulty">
-            Typing difficulty
-          </label>
-          <select
-            id="difficulty"
-            value={difficulty}
-            onChange={handleDifficultyChange}
-            className="cursor-pointer rounded-lg border border-[#3e4246] bg-[#323437] px-4 py-2 text-sm capitalize text-[#e2b714] outline-none transition hover:border-[#e2b714] focus:border-[#e2b714]"
-          >
-            {["easy", "medium", "hard"].map((level) => (
-              <option key={level} value={level}>
-                {level}
-              </option>
-            ))}
-          </select>
-          <p
-            className="flex items-center gap-2 text-lg font-semibold tabular-nums text-[#e2b714] sm:text-xl"
-            aria-live="polite"
-          >
-            <PikaIcon icon={ClockIcon} size={19} aria-label="Time remaining" />
-            Time: {formatTime(timeLeft)}
-          </p>
-        </div>
-      </header>
-
-      <main className="w-full max-w-5xl">
-        <section
-          className="rounded-2xl border border-[#e2b714]/15 bg-[#323437]/60 p-6 shadow-2xl shadow-black/10 sm:p-8"
-          aria-label="Typing passage"
-        >
-          <p
-            className="break-words text-xl leading-relaxed tracking-wide sm:text-2xl"
-            aria-live="polite"
-          >
-            {quote ? (
-              [...quote].map((char, index) => {
-                let status = "text-[#777a7c]";
-                if (index < typed.length)
-                  status =
-                    typed[index] === char
-                      ? "text-[#75bc67]"
-                      : "rounded-sm bg-[#ca4754]/15 text-[#ed6673]";
-                return (
-                  <span className={status} key={`${index}-${char}`}>
-                    {char}
-                  </span>
-                );
-              })
-            ) : (
-              <span className="text-sm">Loading passage…</span>
-            )}
-          </p>
-        </section>
-
-        <label className="sr-only" htmlFor="typing-input">
-          Type the passage shown above
-        </label>
-        <textarea
-          ref={inputRef}
-          id="typing-input"
-          className="mt-5 h-36 w-full resize-none rounded-xl border-2 border-[#3e4246] bg-[#323437] p-4 text-base text-[#d1d0c5] outline-none transition focus:border-[#e2b714] focus:shadow-[0_0_0_3px_rgba(226,183,20,0.08)] disabled:opacity-55 sm:text-lg"
-          placeholder="Start typing here…"
-          value={typed}
-          onChange={handleChange}
-          onKeyDown={(event) => {
-            if (
-              ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(
-                event.key,
-              )
-            )
-              event.preventDefault();
-          }}
-          disabled={finished || !quote}
-          autoFocus
-          spellCheck="false"
-          autoCapitalize="off"
-          autoComplete="off"
-        />
-        <div className="mt-3 flex items-center justify-between text-sm text-[#777a7c]">
-          <span>
-            {running
-              ? "Test in progress"
-              : finished
-                ? "Test complete"
-                : "Choose a duration and start typing"}
-          </span>
-          <span>
-            {typed.length} / {quote.length}
-          </span>
-        </div>
-      </main>
-
-      <footer className="fixed inset-x-0 bottom-0 flex items-center justify-center gap-2 bg-gradient-to-t from-[#2c2e31] via-[#2c2e31]/90 to-transparent px-4 py-5 text-center text-xs text-[#777a7c] sm:text-sm">
-        <span>© 2026 Type Master · Developed by</span>
-        <PikaIcon icon={GithubIcon} size={18} aria-label="GitHub" />
-        <span className="text-[#c59a00]">@imrohittsingh-rs</span>
-      </footer>
-
-      <div
-        className={`fixed inset-0 z-[19] bg-black/55 transition-opacity duration-300 ${finished ? "opacity-100" : "pointer-events-none opacity-0"}`}
-        aria-hidden="true"
+      <Header
+        duration={duration}
+        difficulty={difficulty}
+        timeLeft={timeLeft}
+        onDurationChange={handleDurationChange}
+        onDifficultyChange={handleDifficultyChange}
       />
-      <aside
-        className={`fixed inset-x-0 bottom-0 z-20 flex min-h-[70vh] w-full flex-col items-center justify-center border-t-2 border-[#e2b714] bg-[#323437] p-8 text-center transition-transform duration-500 sm:inset-y-0 sm:left-auto sm:right-0 sm:min-h-0 sm:w-[380px] sm:border-l-2 sm:border-t-0 ${finished ? "translate-y-0 sm:translate-x-0" : "translate-y-full sm:translate-x-full"}`}
-        aria-hidden={!finished}
-        aria-labelledby="results-title"
-      >
-        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.22em] text-[#777a7c]">
-          Your session
-        </p>
-        <h2
-          id="results-title"
-          className="mb-8 text-2xl font-bold text-[#e2b714]"
-        >
-          Test Results
-        </h2>
-        <div className="grid w-full grid-cols-2 gap-3">
-          {[
-            ["WPM", displayedResults.wpm],
-            ["Accuracy", `${displayedResults.accuracy}%`],
-            ["Correct", displayedResults.correct],
-            ["Incorrect", displayedResults.incorrect],
-          ].map(([label, value]) => (
-            <div className="rounded-xl bg-[#2c2e31] p-4" key={label}>
-              <p className="text-xs text-[#777a7c]">{label}</p>
-              <p className="mt-2 text-3xl font-bold tabular-nums text-[#e2b714]">
-                {value}
-              </p>
-            </div>
-          ))}
-        </div>
-        <button
-          className="mt-8 w-full rounded-lg bg-[#e2b714] px-5 py-3 font-bold text-[#2c2e31] transition hover:bg-[#d1d0c5] active:scale-[0.98]"
-          onClick={() => resetGame()}
-        >
-          <PikaIcon
-            icon={RefreshIcon}
-            size={18}
-            className="mr-2 inline-block align-middle"
-          />
-          Try Again
-        </button>
-      </aside>
-      {timeExpired && (
-        <span className="sr-only" role="status">
-          Time is up. Your results are ready.
-        </span>
-      )}
+      <TypingArea
+        quote={quote}
+        typed={typed}
+        inputRef={inputRef}
+        finished={finished}
+        running={running}
+        onChange={handleChange}
+      />
+      <Footer />
+      <Results
+        finished={finished}
+        results={results}
+        onRetry={() => resetGame()}
+        timeExpired={timeLeft === 0}
+      />
     </div>
   );
 }

@@ -22,9 +22,10 @@ export default function App() {
     keystrokes: 0,
     correctKeystrokes: 0,
   });
-  const intervalStatsRef = useRef({ typed: 0, errors: 0 });
+  const intervalStatsRef = useRef({ typed: 0, errors: 0, active: false });
   const historyRef = useRef([]);
   const secondsRef = useRef(0);
+  const afkSecondsRef = useRef(0);
   const timeLeftRef = useRef(15);
   const quoteRef = useRef(quote);
   const typedRef = useRef(typed);
@@ -97,6 +98,7 @@ export default function App() {
       incorrect,
       consistency,
       seconds: elapsedSeconds,
+      afkSeconds: afkSecondsRef.current,
       history: [...historyRef.current],
     });
   }, []);
@@ -122,6 +124,10 @@ export default function App() {
       const burstAtSec = Math.round((intervalStatsRef.current.typed / 5) * 60);
       const errorsAtSec = intervalStatsRef.current.errors;
 
+      if (!intervalStatsRef.current.active) {
+        afkSecondsRef.current += 1;
+      }
+
       historyRef.current.push({
         second: nextSecond,
         wpm: wpmAtSec,
@@ -129,7 +135,7 @@ export default function App() {
         burst: burstAtSec,
         errors: errorsAtSec,
       });
-      intervalStatsRef.current = { typed: 0, errors: 0 };
+      intervalStatsRef.current = { typed: 0, errors: 0, active: false };
 
       const nextRemaining = Math.max(0, timeLeftRef.current - 1);
       timeLeftRef.current = nextRemaining;
@@ -159,9 +165,10 @@ export default function App() {
       keystrokes: 0,
       correctKeystrokes: 0,
     };
-    intervalStatsRef.current = { typed: 0, errors: 0 };
+    intervalStatsRef.current = { typed: 0, errors: 0, active: false };
     historyRef.current = [];
     secondsRef.current = 0;
+    afkSecondsRef.current = 0;
     timeLeftRef.current = nextDuration;
     setTimeLeft(nextDuration);
   }, []);
@@ -185,6 +192,10 @@ export default function App() {
       if (finished) return;
       const prev = typedRef.current;
       const value = rawValue.slice(0, quote.length);
+
+      if (value !== prev) {
+        intervalStatsRef.current.active = true;
+      }
 
       if (value.length > prev.length) {
         for (let i = prev.length; i < value.length; i += 1) {
@@ -237,6 +248,7 @@ export default function App() {
         timeLeft={timeLeft}
         onDurationChange={handleDurationChange}
         onDifficultyChange={handleDifficultyChange}
+        onHome={() => resetGame()}
       />
       {finished ? (
         <Results

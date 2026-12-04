@@ -9,6 +9,7 @@ import {
 import { motion } from "motion/react";
 import { PikaIcon } from "@pikaicons/react";
 import { GlobeIcon, RefreshIcon } from "@pikaicons/core-free";
+import TooltipBadge from "./TooltipBadge.jsx";
 
 export default function TypingArea({
   quote,
@@ -258,13 +259,7 @@ export default function TypingArea({
             className="group relative flex cursor-pointer items-center justify-center rounded-lg p-2 text-muted transition hover:text-text"
           >
             <PikaIcon icon={RefreshIcon} size={18} aria-hidden="true" />
-            {/* Custom Tooltip */}
-            <div className="absolute top-full mt-2 flex flex-col items-center pointer-events-none opacity-0 scale-90 group-hover:opacity-100 group-hover:scale-100 transition-all duration-200 origin-top z-30">
-              <div className="relative z-20 w-1.5 h-1.5 -mb-0.75 rotate-45 bg-white dark:bg-zinc-900 border-l border-t border-zinc-200 dark:border-zinc-800" />
-              <span className="relative z-10 px-2 py-1 text-sm font-medium leading-none text-zinc-950 dark:text-zinc-50 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-md rounded-md whitespace-nowrap font-sans">
-                Restart test
-              </span>
-            </div>
+            <TooltipBadge label="Restart test" />
           </button>
         </div>
       </section>

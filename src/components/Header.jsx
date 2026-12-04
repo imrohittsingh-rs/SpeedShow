@@ -1,4 +1,5 @@
 import Timer from "./Timer.jsx";
+import TooltipBadge from "./TooltipBadge.jsx";
 import logo from "../../assets/logo.png";
 import { PikaIcon } from "@pikaicons/react";
 import { GithubIcon } from "@pikaicons/core-free";
@@ -9,25 +10,47 @@ export default function Header({
   timeLeft,
   onDurationChange,
   onDifficultyChange,
+  onHome,
 }) {
   return (
-    <header className="fixed inset-x-0 top-0 z-10 min-h-44 bg-header px-3 sm:px-6">
+    <header className="fixed inset-x-0 top-0 z-10 min-h-44 bg-bg px-3 sm:px-6">
       <div className="mx-auto flex h-[70px] max-w-[1180px] items-center justify-between">
-        <div className="flex items-center gap-3">
+        <a
+          href="/"
+          aria-label="SpeedShow home"
+          onClick={(event) => {
+            if (
+              !event.metaKey &&
+              !event.ctrlKey &&
+              !event.shiftKey &&
+              !event.altKey
+            ) {
+              event.preventDefault();
+              onHome?.();
+            }
+          }}
+          className="group relative flex cursor-pointer items-center gap-3"
+        >
           <img
             src={logo}
             alt="logo"
             className="block h-12 w-12 shrink-0 object-cover"
           />
           <h1 className="font-display text-[1.65rem] font-semibold tracking-tight text-text -mt-1.5">
-            SpeedShow
+            Speed<span className="text-accent">Show</span>
           </h1>
-        </div>
-        <div className="cursor-pointer text-text">
-          <a href="https://github.com/imrohittsingh-rs/TypeMaster">
-            <PikaIcon icon={GithubIcon} size={18} aria-label="GitHub" />
-          </a>
-        </div>
+          <TooltipBadge label="Home" />
+        </a>
+        <a
+          href="https://github.com/imrohittsingh-rs/TypeMaster"
+          target="_blank"
+          rel="noreferrer"
+          aria-label="GitHub"
+          className="group relative flex cursor-pointer items-center justify-center rounded-lg p-1.5 text-text transition hover:text-accent"
+        >
+          <PikaIcon icon={GithubIcon} size={18} aria-hidden="true" />
+          <TooltipBadge label="GitHub" align="right" />
+        </a>
       </div>
 
       <nav

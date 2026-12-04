@@ -39,10 +39,9 @@ export default function Header({
           <h1 className="font-display text-[1.65rem] font-semibold tracking-tight text-text -mt-1.5">
             Speed<span className="text-accent">Show</span>
           </h1>
-          <TooltipBadge label="Home" />
         </a>
         <a
-          href="https://github.com/imrohittsingh-rs/TypeMaster"
+          href="https://github.com/imrohittsingh-rs/SpeedShow"
           target="_blank"
           rel="noreferrer"
           aria-label="GitHub"

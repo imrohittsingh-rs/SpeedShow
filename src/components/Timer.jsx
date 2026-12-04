@@ -1,8 +1,6 @@
-function formatTime(seconds) {
-  const minutes = Math.floor(seconds / 60);
-  const remainder = seconds % 60;
-  return `${String(minutes).padStart(2, "0")}:${String(remainder).padStart(2, "0")}`;
-}
+import { PikaIcon } from "@pikaicons/react";
+import { ClockSolidIcon } from "@pikaicons/core-free";
+import { formatTime } from "../utils/formatTime.js";
 
 export default function Timer({ timeLeft }) {
   return (
@@ -10,22 +8,12 @@ export default function Timer({ timeLeft }) {
       className="flex items-center gap-2 text-lg font-semibold tabular-nums text-accent sm:text-xl"
       aria-live="polite"
     >
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        width="19"
-        height="19"
-        fill="none"
-        viewBox="0 0 24 24"
+      <PikaIcon
+        icon={ClockSolidIcon}
+        size={19}
         className="shrink-0"
-        aria-label="Time remaining"
-      >
-        <path
-          fillRule="evenodd"
-          d="M1.85 12C1.85 6.394 6.394 1.85 12 1.85c5.605 0 10.15 4.544 10.15 10.15S17.605 22.15 12 22.15 1.85 17.606 1.85 12ZM13 7.9a1 1 0 1 0-2 0v4.917c0 .512.261.99.694 1.265l2.812 1.79a1 1 0 1 0 1.074-1.688L13 12.542z"
-          clipRule="evenodd"
-          fill="currentColor"
-        />
-      </svg>
+        aria-hidden="true"
+      />
       Time: {formatTime(timeLeft)}
     </p>
   );

@@ -3,7 +3,17 @@ import Footer from "./components/Footer.jsx";
 import Header from "./components/Header.jsx";
 import Results from "./components/Results.jsx";
 import TypingArea from "./components/TypingArea.jsx";
-import { getFallbackPassage } from "./data/passages.js";
+import {
+  calculateSessionAccuracy,
+  countCorrectChars,
+} from "./utils/calculateAccuracy.js";
+import { calculateConsistency } from "./utils/calculateConsistency.js";
+import {
+  calculateBurstWPM,
+  calculateRawWPM,
+  calculateWPM,
+} from "./utils/calculateWPM.js";
+import { getRandomPassage } from "./utils/getRandomPassage.js";
 
 export default function App() {
   const [duration, setDuration] = useState(15);
@@ -39,7 +49,8 @@ export default function App() {
   }, [typed]);
 
   const loadQuote = useCallback(
-    (level = difficulty) => setQuote(getFallbackPassage(level)),
+    (level = difficulty) =>
+      setQuote((prev) => getRandomPassage(level, prev)),
     [difficulty],
   );
 
@@ -49,46 +60,25 @@ export default function App() {
   }, [loadQuote]);
 
   const finalizeResults = useCallback((elapsedSeconds) => {
-    const currentCorrect = [...typedRef.current].filter(
-      (char, index) => char === quoteRef.current[index],
-    ).length;
+    const currentCorrect = countCorrectChars(
+      typedRef.current,
+      quoteRef.current,
+    );
     const correct = totalsRef.current.correct + currentCorrect;
     const incorrect =
       totalsRef.current.incorrect + typedRef.current.length - currentCorrect;
     const total = correct + incorrect;
-    const minutes = elapsedSeconds / 60;
-    const wpm = minutes > 0 ? Math.round(correct / 5 / minutes) : 0;
-    const raw = minutes > 0 ? Math.round(total / 5 / minutes) : 0;
-    const totalKeystrokes = totalsRef.current.keystrokes;
-    const accuracy =
-      totalKeystrokes > 0
-        ? Math.round(
-            (totalsRef.current.correctKeystrokes / totalKeystrokes) * 100,
-          )
-        : total > 0
-          ? Math.round((correct / total) * 100)
-          : 0;
-
-    const bursts = historyRef.current.map((point) => point.burst);
-    const meanBurst =
-      bursts.length > 0
-        ? bursts.reduce((sum, val) => sum + val, 0) / bursts.length
-        : 0;
-    const variance =
-      bursts.length > 0
-        ? bursts.reduce((sum, val) => sum + (val - meanBurst) ** 2, 0) /
-          bursts.length
-        : 0;
-    const consistency =
-      meanBurst > 0
-        ? Math.max(
-            0,
-            Math.min(
-              100,
-              Math.round(100 * (1 - Math.sqrt(variance) / meanBurst)),
-            ),
-          )
-        : 0;
+    const wpm = calculateWPM(correct, elapsedSeconds);
+    const raw = calculateRawWPM(total, elapsedSeconds);
+    const accuracy = calculateSessionAccuracy({
+      correctKeystrokes: totalsRef.current.correctKeystrokes,
+      totalKeystrokes: totalsRef.current.keystrokes,
+      correctChars: correct,
+      totalChars: total,
+    });
+    const consistency = calculateConsistency(
+      historyRef.current.map((point) => point.burst),
+    );
 
     setResults({
       wpm,
@@ -109,19 +99,18 @@ export default function App() {
       const nextSecond = secondsRef.current + 1;
       secondsRef.current = nextSecond;
 
-      const currentCorrect = [...typedRef.current].filter(
-        (char, index) => char === quoteRef.current[index],
-      ).length;
+      const currentCorrect = countCorrectChars(
+        typedRef.current,
+        quoteRef.current,
+      );
       const correctTotal = totalsRef.current.correct + currentCorrect;
       const totalTypedChars =
         totalsRef.current.correct +
         totalsRef.current.incorrect +
         typedRef.current.length;
-      const minutes = nextSecond / 60;
-      const wpmAtSec = minutes > 0 ? Math.round(correctTotal / 5 / minutes) : 0;
-      const rawAtSec =
-        minutes > 0 ? Math.round(totalTypedChars / 5 / minutes) : 0;
-      const burstAtSec = Math.round((intervalStatsRef.current.typed / 5) * 60);
+      const wpmAtSec = calculateWPM(correctTotal, nextSecond);
+      const rawAtSec = calculateRawWPM(totalTypedChars, nextSecond);
+      const burstAtSec = calculateBurstWPM(intervalStatsRef.current.typed);
       const errorsAtSec = intervalStatsRef.current.errors;
 
       if (!intervalStatsRef.current.active) {
@@ -212,9 +201,7 @@ export default function App() {
       setTyped(value);
       if (!running && value.length > 0) setRunning(true);
       if (value.length === quote.length && quote.length > 0) {
-        const correct = [...value].filter(
-          (char, index) => char === quote[index],
-        ).length;
+        const correct = countCorrectChars(value, quote);
         totalsRef.current.correct += correct;
         totalsRef.current.incorrect += value.length - correct;
         setTyped("");

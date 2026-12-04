@@ -10,7 +10,7 @@ function formatTime(seconds) {
 export default function Timer({ timeLeft }) {
   return (
     <p
-      className="flex items-center gap-2 text-lg font-semibold tabular-nums text-[#e2b714] sm:text-xl"
+      className="flex items-center gap-2 text-lg font-semibold tabular-nums text-accent sm:text-xl"
       aria-live="polite"
     >
       <PikaIcon icon={ClockIcon} size={19} aria-label="Time remaining" />

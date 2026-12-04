@@ -91,20 +91,27 @@ export default function App() {
     [difficulty, duration, loadQuote],
   );
 
+  const updateTypedValue = useCallback(
+    (rawValue) => {
+      if (finished) return;
+      const value = rawValue.slice(0, quote.length);
+      setTyped(value);
+      if (!running && value.length > 0) setRunning(true);
+      if (value.length === quote.length && quote.length > 0) {
+        const correct = [...value].filter(
+          (char, index) => char === quote[index],
+        ).length;
+        totalsRef.current.correct += correct;
+        totalsRef.current.incorrect += value.length - correct;
+        setTyped("");
+        loadQuote();
+      }
+    },
+    [finished, loadQuote, quote, running],
+  );
+
   function handleChange(event) {
-    if (finished) return;
-    const value = event.target.value.slice(0, quote.length);
-    setTyped(value);
-    if (!running && value.length > 0) setRunning(true);
-    if (value.length === quote.length && quote.length > 0) {
-      const correct = [...value].filter(
-        (char, index) => char === quote[index],
-      ).length;
-      totalsRef.current.correct += correct;
-      totalsRef.current.incorrect += value.length - correct;
-      setTyped("");
-      loadQuote();
-    }
+    updateTypedValue(event.target.value);
   }
 
   function handleDurationChange(value) {
@@ -120,7 +127,7 @@ export default function App() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center bg-[#2c2e31] px-5 pb-24 pt-44 font-mono text-[#d1d0c5]">
+    <div className="flex min-h-screen flex-col items-center bg-bg px-5 pb-24 pt-44 font-mono text-text">
       <Header
         duration={duration}
         difficulty={difficulty}
@@ -135,6 +142,8 @@ export default function App() {
         finished={finished}
         running={running}
         onChange={handleChange}
+        onTypeValue={updateTypedValue}
+        onReset={() => resetGame()}
       />
       <Footer />
       <Results

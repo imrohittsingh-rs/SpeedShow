@@ -1,4 +1,5 @@
 import Timer from "./Timer.jsx";
+import logo from "../../assets/logo.png";
 
 export default function Header({
   duration,
@@ -8,41 +9,47 @@ export default function Header({
   onDifficultyChange,
 }) {
   return (
-    <header className="fixed inset-x-0 top-0 z-10 px-4 pt-6 sm:px-6 sm:pt-8">
-      <nav
-        aria-label="Typing test settings"
-        className="mx-auto flex w-full max-w-[1180px] flex-wrap items-center justify-center gap-3 sm:gap-5"
-      >
-        <div className="flex h-11 min-w-44 items-center justify-center rounded-xl bg-[#292b2e] px-6 sm:flex-1 sm:justify-start">
-          <h1 className="text-sm font-bold tracking-[0.2em] text-[#d1d0c5]">
-            TYPE MASTER
+    <header className="fixed inset-x-0 top-0 z-10 min-h-44 bg-header px-3 sm:px-6">
+      <div className="mx-auto flex h-[70px] max-w-[1180px] items-center">
+        <div className="flex items-center gap-3">
+          <img
+            src={logo}
+            alt="logo"
+            className="block h-12 w-12 shrink-0 rounded-md object-cover"
+          />
+          <h1 className="font-display text-[1.65rem] font-semibold tracking-tight text-text">
+            SpeedShow
           </h1>
         </div>
+      </div>
 
-        <div className="flex h-11 items-center gap-1 rounded-xl bg-[#292b2e] p-1 sm:flex-[1.8]">
-          <span className="px-3 text-xs font-semibold uppercase tracking-wider text-[#777a7c]">
+      <nav
+        aria-label="Typing test settings"
+        className="mx-auto flex w-full max-w-[1050px] flex-wrap items-center justify-center gap-2 pb-5 pt-[20px] sm:gap-5"
+      >
+        <div className="flex h-11 items-center gap-0.5 rounded-xl bg-surface p-1 sm:gap-1">
+          <span className="px-2 text-xs font-semibold text-muted sm:px-3">
             Time
           </span>
-          <div className="flex flex-1 items-center gap-0.5">
-            {[1, 5, 10, 15].map((minutes) => (
-              <button
-                key={minutes}
-                type="button"
-                aria-pressed={duration === minutes}
-                onClick={() => onDurationChange(minutes)}
-                className={`cursor-pointer rounded-lg px-2.5 py-2 text-xs transition sm:px-3 ${duration === minutes ? "bg-[#37393c] font-semibold text-[#e2b714]" : "text-[#777a7c] hover:text-[#d1d0c5]"}`}
-              >
-                {minutes} min
-              </button>
-            ))}
-          </div>
-          <div className="border-l border-white/5 pl-3 pr-2">
+          {[1, 5, 10, 15].map((minutes) => (
+            <button
+              key={minutes}
+              type="button"
+              aria-pressed={duration === minutes}
+              onClick={() => onDurationChange(minutes)}
+              className={`cursor-pointer rounded-lg px-2 py-2 text-xs transition sm:px-3 ${duration === minutes ? "bg-surface-active font-semibold text-accent" : "text-muted hover:text-text"}`}
+            >
+              <span className="sm:hidden">{minutes}m</span>
+              <span className="hidden sm:inline">{minutes} min</span>
+            </button>
+          ))}
+          <div className="ml-1 border-l border-white/5 pl-2 sm:pl-3">
             <Timer timeLeft={timeLeft} />
           </div>
         </div>
 
-        <div className="flex h-11 items-center gap-1 rounded-xl bg-[#292b2e] p-1 sm:flex-1">
-          <span className="px-3 text-xs font-semibold uppercase tracking-wider text-[#777a7c]">
+        <div className="flex h-11 items-center gap-1 rounded-xl bg-surface p-1">
+          <span className="px-2 text-xs font-semibold text-muted sm:px-3">
             Level
           </span>
           {["easy", "medium", "hard"].map((level) => (
@@ -51,7 +58,7 @@ export default function Header({
               type="button"
               aria-pressed={difficulty === level}
               onClick={() => onDifficultyChange(level)}
-              className={`cursor-pointer rounded-lg px-3 py-2 text-xs capitalize transition ${difficulty === level ? "bg-[#37393c] font-semibold text-[#e2b714]" : "text-[#777a7c] hover:text-[#d1d0c5]"}`}
+              className={`cursor-pointer rounded-lg px-3 py-2 text-xs capitalize transition ${difficulty === level ? "bg-surface-active font-semibold text-accent" : "text-muted hover:text-text"}`}
             >
               {level}
             </button>

@@ -152,7 +152,9 @@ export default function App() {
               </option>
             ))}
           </select>
-          <label className="sr-only" htmlFor="difficulty">Typing difficulty</label>
+          <label className="sr-only" htmlFor="difficulty">
+            Typing difficulty
+          </label>
           <select
             id="difficulty"
             value={difficulty}
@@ -160,7 +162,9 @@ export default function App() {
             className="cursor-pointer rounded-lg border border-[#3e4246] bg-[#323437] px-4 py-2 text-sm capitalize text-[#e2b714] outline-none transition hover:border-[#e2b714] focus:border-[#e2b714]"
           >
             {["easy", "medium", "hard"].map((level) => (
-              <option key={level} value={level}>{level}</option>
+              <option key={level} value={level}>
+                {level}
+              </option>
             ))}
           </select>
           <p
@@ -186,7 +190,10 @@ export default function App() {
               [...quote].map((char, index) => {
                 let status = "text-[#777a7c]";
                 if (index < typed.length)
-                  status = typed[index] === char ? "text-[#75bc67]" : "rounded-sm bg-[#ca4754]/15 text-[#ed6673]";
+                  status =
+                    typed[index] === char
+                      ? "text-[#75bc67]"
+                      : "rounded-sm bg-[#ca4754]/15 text-[#ed6673]";
                 return (
                   <span className={status} key={`${index}-${char}`}>
                     {char}
@@ -255,7 +262,10 @@ export default function App() {
         <p className="mb-2 text-xs font-semibold uppercase tracking-[0.22em] text-[#777a7c]">
           Your session
         </p>
-        <h2 id="results-title" className="mb-8 text-2xl font-bold text-[#e2b714]">
+        <h2
+          id="results-title"
+          className="mb-8 text-2xl font-bold text-[#e2b714]"
+        >
           Test Results
         </h2>
         <div className="grid w-full grid-cols-2 gap-3">
@@ -267,7 +277,9 @@ export default function App() {
           ].map(([label, value]) => (
             <div className="rounded-xl bg-[#2c2e31] p-4" key={label}>
               <p className="text-xs text-[#777a7c]">{label}</p>
-              <p className="mt-2 text-3xl font-bold tabular-nums text-[#e2b714]">{value}</p>
+              <p className="mt-2 text-3xl font-bold tabular-nums text-[#e2b714]">
+                {value}
+              </p>
             </div>
           ))}
         </div>
@@ -275,7 +287,11 @@ export default function App() {
           className="mt-8 w-full rounded-lg bg-[#e2b714] px-5 py-3 font-bold text-[#2c2e31] transition hover:bg-[#d1d0c5] active:scale-[0.98]"
           onClick={() => resetGame()}
         >
-          <PikaIcon icon={RefreshIcon} size={18} className="mr-2 inline-block align-middle" />
+          <PikaIcon
+            icon={RefreshIcon}
+            size={18}
+            className="mr-2 inline-block align-middle"
+          />
           Try Again
         </button>
       </aside>
